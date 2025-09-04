@@ -1,0 +1,85 @@
+--// Local Script - StarterPlayerScripts
+
+local player = game.Players.LocalPlayer
+local tweenService = game:GetService("TweenService")
+local lighting = game:GetService("Lighting")
+
+-- ===== INTRO BLUR =====
+local blur = Instance.new("BlurEffect")
+blur.Size = 0
+blur.Parent = lighting
+
+local blurTween = tweenService:Create(blur, TweenInfo.new(1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Size = 20})
+blurTween:Play()
+
+-- ===== WELCOME TEXT =====
+local gui = Instance.new("ScreenGui")
+gui.Name = "AutoClickerGUI"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local welcomeText = Instance.new("TextLabel")
+welcomeText.Size = UDim2.new(1, 0, 1, 0)
+welcomeText.BackgroundTransparency = 1
+welcomeText.Text = "Welcome " .. player.Name
+welcomeText.TextColor3 = Color3.new(1, 1, 1)
+welcomeText.Font = Enum.Font.GothamBold
+welcomeText.TextScaled = true
+welcomeText.Parent = gui
+
+-- Fade out text
+task.wait(1.5)
+tweenService:Create(welcomeText, TweenInfo.new(1), {TextTransparency = 1}):Play()
+
+-- Remove blur after fade
+task.wait(1)
+tweenService:Create(blur, TweenInfo.new(1), {Size = 0}):Play()
+task.wait(1)
+blur:Destroy()
+welcomeText:Destroy()
+
+-- ===== AUTO CLICKER BUTTON =====
+local button = Instance.new("TextButton")
+button.Size = UDim2.new(0, 150, 0, 50)
+button.Position = UDim2.new(0.5, -75, 0.8, 0)
+button.BackgroundColor3 = Color3.fromRGB(255, 140, 0) -- Orange
+button.Text = "Auto Clicker: OFF"
+button.TextColor3 = Color3.new(1, 1, 1)
+button.Font = Enum.Font.GothamBold
+button.TextSize = 16
+button.Parent = gui
+button.BorderSizePixel = 0
+button.Active = true
+button.Draggable = true -- Make it draggable
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 12)
+corner.Parent = button
+
+-- ===== AUTO CLICKER LOGIC =====
+local autoClick = false
+local clickDelay = 0.2
+
+local function simulateTap()
+    local mouse = player:GetMouse()
+    game:GetService("VirtualInputManager"):SendMouseButtonEvent(mouse.X, mouse.Y, 0, true, game, 1)
+    task.wait(0.05)
+    game:GetService("VirtualInputManager"):SendMouseButtonEvent(mouse.X, mouse.Y, 0, false, game, 1)
+end
+
+button.MouseButton1Click:Connect(function()
+    autoClick = not autoClick
+    if autoClick then
+        button.Text = "Auto Clicker: ON"
+        button.BackgroundColor3 = Color3.fromRGB(255, 165, 0)
+        task.spawn(function()
+            while autoClick do
+                simulateTap()
+                task.wait(clickDelay)
+            end
+        end)
+    else
+        button.Text = "Auto Clicker: OFF"
+        button.BackgroundColor3 = Color3.fromRGB(255, 140, 0)
+    end
+end)
